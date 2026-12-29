@@ -1,5 +1,5 @@
 // 一度開いた画面と海図タイルを端末に残し、圏外でも表示する
-const APP = 'app-v1', TILES = 'tiles-v1', MAX = 4000
+const APP = 'app-v2', TILES = 'tiles-v1', MAX = 4000
 const HOSTS = ['tiles.openwaters.io', 'tiles.versatiles.org', 'cyberjapandata.gsi.go.jp']
 self.addEventListener('install', e => e.waitUntil(caches.open(APP).then(c => c.addAll(['./', 'app.js', 'app.css', 'manifest.webmanifest', 'icon.svg', 'sprites/freenauticalchart.json', 'sprites/freenauticalchart.png', 'sprites/freenauticalchart@2x.json', 'sprites/freenauticalchart@2x.png'])).then(() => self.skipWaiting())))
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== APP && x !== TILES).map(x => caches.delete(x)))).then(() => clients.claim())))

@@ -17,10 +17,12 @@
   <div id="tools">
    <button id="locate" aria-label="自船を表示"><svg viewBox="0 0 24 24"><path d="M12 3l6 17-6-4-6 4z"/></svg><span>自船</span></button>
    <button id="headup" aria-label="進行方向を上にする"><b id="upLabel">北</b><span>が上</span></button>
+   <button id="dest" aria-label="目的地を設定"><svg viewBox="0 0 24 24"><path d="M7 22a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v1.1c1.2-.7 2.5-1.1 4-1.1 1.9 0 3.6.9 6 1v7.2c-2.4-.1-4.1-1-6-1-1.5 0-2.8.4-4 1.1V21a1 1 0 0 1-1 1z"/></svg><span>目的地</span></button>
    <button id="zin" aria-label="拡大"><b>＋</b></button><button id="zout" aria-label="縮小"><b>−</b></button>
    <button id="mob" aria-label="落水者の位置を記録"><b>MOB</b><span>落水</span></button>
   </div>
   <div id="editbar" hidden><span id="editText">海図を押して変針点を置く</span><button id="undo">1つ戻す</button><button id="editDone">完了</button></div>
+  <div id="destbar" hidden><span>海図を押すか、座標を入力して目的地を設定</span><input id="destCoord" type="text" placeholder="緯度, 経度 例: 35.128, 139.632" autocomplete="off"><button id="destGo" class="pri">設定</button><button id="destCancel">やめる</button></div>
   <div id="cursor" hidden></div>
   <section id="gauges">
    <div><span>対地速力</span><b id="gSog">--</b><i>kn</i></div>
