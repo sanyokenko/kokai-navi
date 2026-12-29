@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>航海ナビ</title><meta name="theme-color" content="#0f2a3a"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css"></head><body>
+<div id="app">
+ <main>
+  <div id="map"></div>
+  <div id="load">海図を読み込んでいます</div>
+  <section id="alarm" role="alert" hidden><strong id="alarmText"></strong><button id="alarmOff">確認</button></section>
+  <section id="steer" hidden>
+   <div id="steerTape"><i id="needle"></i></div>
+   <p><b id="steerText">--</b><span id="steerSub"></span></p>
+   <button id="navStop">案内終了</button>
+  </section>
+  <div id="tools">
+   <button id="locate" aria-label="自船を表示"><svg viewBox="0 0 24 24"><path d="M12 3l6 17-6-4-6 4z"/></svg><span>自船</span></button>
+   <button id="headup" aria-label="進行方向を上にする"><b id="upLabel">北</b><span>が上</span></button>
+   <button id="zin" aria-label="拡大"><b>＋</b></button><button id="zout" aria-label="縮小"><b>−</b></button>
+   <button id="mob" aria-label="落水者の位置を記録"><b>MOB</b><span>落水</span></button>
+  </div>
+  <div id="editbar" hidden><span id="editText">海図を押して変針点を置く</span><button id="undo">1つ戻す</button><button id="editDone">完了</button></div>
+  <div id="cursor" hidden></div>
+  <section id="gauges">
+   <div><span>対地速力</span><b id="gSog">--</b><i>kn</i></div>
+   <div><span>対地針路</span><b id="gCog">--</b><i>真方位</i></div>
+   <div id="gDepthBox"><span>海図水深</span><b id="gDep">--</b><i>m</i></div>
+   <div class="nav"><span>目標方位</span><b id="gBrg">--</b><i>真方位</i></div>
+   <div class="nav"><span>残り</span><b id="gDtg">--</b><i>海里</i></div>
+   <div class="nav"><span>到着予定</span><b id="gEta">--</b><i id="gXte"></i></div>
+   <p id="gPos">GPS待ち</p>
+  </section>
+ </main>
+ <aside>
+  <nav><button data-tab="find" aria-selected="true">港を探す</button><button data-tab="route" aria-selected="false">ルート</button><button data-tab="chart" aria-selected="false">海図</button><button data-tab="set" aria-selected="false">設定</button></nav>
+  <div id="sheet">
+  <section id="t-find">
+   <div id="list">
+    <label class="big"><span>港名・地名</span><input id="q" type="search" placeholder="例: 三崎、焼津、千葉" autocomplete="off"></label>
+    <div class="row chips"><button data-k="0" aria-pressed="true">港湾</button><button data-k="1" aria-pressed="true">漁港</button><button data-k="2" aria-pressed="true">ハーバー</button></div>
+    <label class="big"><span>都道府県</span><select id="pf"></select></label>
+    <p id="count"></p><p id="marinaMsg" hidden></p>
+    <ul id="results"></ul>
+   </div>
+   <div id="detail" hidden></div>
+  </section>
+  <section id="t-route" hidden>
+   <div class="row"><button id="newRoute" class="pri">海図でルートを引く</button><button id="demo">デモ航走</button></div>
+   <div id="routeBox"></div>
+   <h2>保存したルート</h2><ul id="saved"></ul>
+   <div class="row"><label class="btn">GPXを読み込む<input id="gpxIn" type="file" accept=".gpx,application/gpx+xml,text/xml" hidden></label><button id="trackOut">航跡をGPXで保存</button><button id="trackClear">航跡を消す</button></div>
+  </section>
+  <section id="t-chart" hidden>
+   <h2>表示</h2>
+   <label class="sw"><input type="checkbox" id="lDepth">水深の数字と等深線</label>
+   <label class="sw"><input type="checkbox" id="lFair">航路・分離通航帯</label>
+   <label class="sw"><input type="checkbox" id="lPhoto">陸と海岸を航空写真にする</label>
+   <label class="sw"><input type="checkbox" id="lNight">夜間表示</label>
+   <h2>法定の航路へ移動</h2><div id="fwlist"></div>
+   <p class="note">紫の破線は海上交通安全法で定められた11航路。長さ50m以上の船は、定められた区間で航路を通る義務があります。備讃瀬戸東・北・南と宇高西は基準点の一部が概位のため、境界に数十mの誤差があり得ます。</p>
+   <h2>海図記号</h2>
+   <p class="note">赤・緑などの浮標、灯台、暗礁、沈船、いかり泊地はOpenStreetMapの登録分です。すべての標識が載っているわけではありません。</p>
+  </section>
+  <section id="t-set" hidden>
+   <h2>自船</h2>
+   <label class="num"><span>喫水</span><input id="draft" type="number" inputmode="decimal" min="0.1" max="25" step="0.1"><i>m</i></label>
+   <label class="num"><span>余裕水深</span><input id="margin" type="number" inputmode="decimal" min="0" max="20" step="0.1"><i>m</i></label>
+   <label class="num"><span>巡航速力</span><input id="speed" type="number" inputmode="decimal" min="1" max="60" step="0.5"><i>kn</i></label>
+   <p class="note" id="safeNote"></p>
+   <h2>警報</h2>
+   <label class="num"><span>浅瀬の先読み</span><input id="ahead" type="number" inputmode="numeric" min="1" max="30"><i>分先</i></label>
+   <label class="num"><span>コースずれ</span><input id="xteLim" type="number" inputmode="decimal" min="0.02" max="5" step="0.01"><i>海里</i></label>
+   <label class="num"><span>到着とみなす距離</span><input id="arrive" type="number" inputmode="decimal" min="0.02" max="2" step="0.01"><i>海里</i></label>
+   <label class="sw"><input type="checkbox" id="sound">警報音を鳴らす</label>
+   <h2>データと限界</h2>
+   <p class="note">水深は世界規模の公開データ(GEBCO系、日本沿岸はおおむね450m間隔)を補間した概略値です。港内、狭い水道、防波堤の際、小さな岩や浅瀬は表れないことがあり、潮位も反映しません。</p>
+   <p class="note">港湾は2014年度、漁港は2006年度の国土数値情報が元です。その後の統合や廃止は反映していません。ハーバーはOpenStreetMapの登録分です。</p>
+   <p class="note"><strong>航海用海図の代わりにはなりません。</strong>海上保安庁の海図(紙海図・ENC)、水路通報、測深器、目視での見張りを必ず併用してください。</p>
+   <button id="marinaReload">ハーバー情報を更新</button>
+  </section>
+  </div>
+ </aside>
+</div>
+<dialog id="agree"><h1>出航の前に</h1><p>このアプリの水深と標識は概略で、抜けや誤りがあります。操船の判断は、海上保安庁の海図、測深器、見張りで行ってください。</p><p>自船の喫水を入れると、浅い場所を赤く示し、警報を出します。</p><label class="num"><span>喫水</span><input id="draft0" type="number" inputmode="decimal" min="0.1" max="25" step="0.1"><i>m</i></label><button id="agreeOk" class="pri">参考用として使う</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script></body></html>
